@@ -4,6 +4,7 @@ import { clearHash, useHash } from "./useHash";
 import { isBlank, sheetIssues } from "./validate";
 import { exampleSheet } from "./example";
 import { emptySheet } from "./types";
+import type { CallSheet } from "./types";
 import { isShareHash, sheetFromHash, shareUrl } from "./share";
 import { shareLink } from "./shareAction";
 import { AppHeader } from "./components/AppHeader";
@@ -14,6 +15,8 @@ import { CastEditor } from "./components/CastEditor";
 import { SheetView } from "./components/SheetView";
 import { StartCard } from "./components/StartCard";
 
+type Undo = { sheet: CallSheet; message: string };
+
 export default function App() {
   const { sheet, update, saveFailed } = useSheet();
   const hash = useHash();
@@ -23,6 +26,7 @@ export default function App() {
   const blank = isBlank(sheet);
   const [tab, setTab] = useState<Tab>(() => (issues.length === 0 ? "sheet" : "edit"));
   const [notice, setNotice] = useState("");
+  const [undo, setUndo] = useState<Undo | null>(null);
   const shownTitle = (sharing ? shared?.title : sheet.title) ?? "";
 
   useEffect(() => {
@@ -35,21 +39,38 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  useEffect(() => {
+    if (!undo) return undefined;
+    const timer = window.setTimeout(() => setUndo(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
   const show = (next: Tab) => {
     setTab(next);
     window.scrollTo({ top: 0 });
   };
 
-  const loadExample = () => {
-    if (!blank && !window.confirm("Replace your current sheet with the example?")) return;
-    update(exampleSheet());
-    show("sheet");
+  const replaceSheet = (next: CallSheet, message: string, nextTab: Tab) => {
+    setUndo(blank ? null : { sheet, message });
+    update(next);
+    show(nextTab);
   };
 
-  const clearSheet = () => {
-    if (window.confirm("Clear everything on this sheet? This cannot be undone.")) {
-      update(emptySheet());
-    }
+  const loadExample = () =>
+    replaceSheet(exampleSheet(), "Your previous sheet was replaced.", "sheet");
+
+  const newSheet = () => replaceSheet(emptySheet(), "Started a new sheet.", "edit");
+
+  const restore = () => {
+    if (!undo) return;
+    update(undo.sheet);
+    setUndo(null);
+  };
+
+  const saveCopy = () => {
+    if (!shared) return;
+    replaceSheet(shared, "Your previous sheet was replaced.", "edit");
+    clearHash();
   };
 
   const share = async () => {
@@ -57,14 +78,6 @@ export default function App() {
     const title = sheet.title || "Call sheet";
     const result = await shareLink(url, title, `Call sheet: ${title}`);
     if (result === "copied") setNotice("Link copied");
-  };
-
-  const saveCopy = () => {
-    if (!shared) return;
-    if (!blank && !window.confirm("Replace your current sheet with this shared one?")) return;
-    update(shared);
-    clearHash();
-    show("edit");
   };
 
   if (sharing) {
@@ -116,28 +129,37 @@ export default function App() {
             This browser blocked saving. Your changes will be lost on refresh.
           </div>
         )}
+        {undo && (
+          <div className="undo no-print" role="status">
+            <span>{undo.message}</span>
+            <button type="button" className="btn-link" onClick={restore}>
+              Undo
+            </button>
+          </div>
+        )}
         {tab === "edit" ? (
           <>
             {blank ? (
-              <StartCard onLoadExample={loadExample} />
+              <div className="top-actions">
+                <button type="button" className="btn-secondary" onClick={loadExample}>
+                  Load example
+                </button>
+              </div>
             ) : (
-              <div className={issues.length === 0 ? "status ok" : "status warn"}>
-                {issues.length === 0
-                  ? "Sheet complete"
-                  : `Still needed: ${issues.join(", ")}`}
+              <div className="edit-top">
+                <div className={issues.length === 0 ? "status ok" : "status warn"}>
+                  {issues.length === 0
+                    ? "Sheet complete"
+                    : `Still needed: ${issues.join(", ")}`}
+                </div>
+                <button type="button" className="btn-secondary small" onClick={newSheet}>
+                  New sheet
+                </button>
               </div>
             )}
             <ShootDayForm sheet={sheet} onChange={update} />
             <ScenesEditor sheet={sheet} onChange={update} />
             <CastEditor sheet={sheet} onChange={update} />
-            <div className="tools">
-              <button type="button" className="btn-secondary" onClick={loadExample}>
-                Load example
-              </button>
-              <button type="button" className="btn-link danger" onClick={clearSheet}>
-                Clear sheet
-              </button>
-            </div>
           </>
         ) : blank ? (
           <StartCard onLoadExample={loadExample} onStart={() => show("edit")} />
@@ -160,6 +182,13 @@ export default function App() {
                 The link holds a snapshot of this sheet. Share again after you change anything.
               </p>
             )}
+            <button
+              type="button"
+              className="btn-secondary small new-sheet no-print"
+              onClick={newSheet}
+            >
+              New sheet
+            </button>
             <SheetView sheet={sheet} />
           </>
         )}
