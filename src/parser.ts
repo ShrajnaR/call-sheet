@@ -85,9 +85,9 @@ function parseCastLine(line: string): ParsedCast | null {
   const text = tidy(rest);
   if (!text) return null;
 
-  let name = "";
-  let character = "";
-  let note = "";
+  let name: string;
+  let character: string;
+  let note: string;
 
   const asMatch = /^(.+?)\s+as\s+(.+)$/i.exec(text);
   const parenMatch = /^(.+?)\s*\(([^)]+)\)\s*(.*)$/.exec(text);
