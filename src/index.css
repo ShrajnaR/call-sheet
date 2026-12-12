@@ -754,11 +754,14 @@ a.btn {
 
 @page {
   size: A4;
-  margin: 12mm;
+  margin: 10mm;
 }
 
 @media print {
+  html,
   body {
+    font-size: 12px;
+    line-height: 1.35;
     color: #000;
     background: #fff;
   }
@@ -774,39 +777,116 @@ a.btn {
   }
 
   .card {
+    margin-bottom: 8px;
+    padding: 10px 12px;
     border-color: #bbb;
+    border-radius: 6px;
     box-shadow: none;
-    break-inside: avoid;
+    break-inside: auto;
+  }
+
+  .card > h2 {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .card h2::before {
+    background: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .doc-hero {
+    margin-bottom: 8px;
+    padding: 10px 14px;
     color: #000;
     background: #fff;
     border: 2px solid #000;
-    border-bottom-width: 6px;
+    border-bottom-width: 5px;
+    border-radius: 6px;
     box-shadow: none;
   }
 
-  .doc-kicker,
-  .doc-call-time {
+  .doc-kicker {
+    margin-bottom: 4px;
+    font-size: 10px;
     color: #000;
   }
 
-  .doc-date,
-  .doc-call-label {
+  .doc-title {
+    font-size: 24px;
+  }
+
+  .doc-date {
+    margin-top: 2px;
+    font-size: 13px;
     color: #333;
   }
 
   .doc-call {
+    margin-top: 8px;
+    padding-top: 8px;
     border-top-color: #999;
   }
 
+  .doc-call-label {
+    font-size: 10px;
+    color: #333;
+  }
+
+  .doc-call-time {
+    font-size: 26px;
+    color: #000;
+  }
+
+  .info-label {
+    margin-bottom: 2px;
+    font-size: 10px;
+  }
+
+  .info-main {
+    font-size: 14px;
+  }
+
+  .info-sub,
+  .info-notes {
+    font-size: 12px;
+  }
+
+  .info-extra {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
   .row {
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    padding: 7px 0;
     break-inside: avoid;
   }
 
-  .badge,
+  .row-time,
+  .row-title {
+    font-size: 13px;
+  }
+
+  .row-text {
+    margin-top: 1px;
+    font-size: 12px;
+  }
+
   .row-note {
+    margin-top: 3px;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: #000;
+    background: #fff;
+    border: 1px solid #999;
+  }
+
+  .badge {
+    padding: 1px 6px;
+    font-size: 10px;
     color: #000;
     background: #fff;
     border: 1px solid #999;
