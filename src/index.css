@@ -290,3 +290,144 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+
+.picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.picker-btn::after {
+  content: "▾";
+  color: var(--ink-soft);
+}
+
+.picker-btn.empty {
+  color: #a09a8b;
+}
+
+.picker-btn:focus-visible {
+  outline: none;
+  border-color: var(--amber-deep);
+  box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.3);
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.sheet {
+  width: 100%;
+  max-width: min(420px, 100vw);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 40px rgba(20, 22, 27, 0.25);
+}
+
+.sheet::backdrop {
+  background: rgba(20, 22, 27, 0.55);
+}
+
+.sheet-body {
+  padding: 20px 20px 16px;
+}
+
+.sheet-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.wheels {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.wheels::after {
+  content: "";
+  position: absolute;
+  top: 88px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  border: 1px solid rgba(184, 110, 0, 0.35);
+  border-radius: 10px;
+  background: rgba(245, 165, 36, 0.16);
+  pointer-events: none;
+}
+
+.wheel {
+  flex: 1;
+  height: 220px;
+  padding: 88px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  text-align: center;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel:focus-visible {
+  outline: none;
+}
+
+.wheel-item {
+  height: 44px;
+  line-height: 44px;
+  font-size: 20px;
+  color: var(--ink-soft);
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.wheel-item.selected {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+@media (min-width: 560px) {
+  .sheet {
+    margin: auto;
+    border-radius: 20px;
+  }
+}

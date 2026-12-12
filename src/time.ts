@@ -29,3 +29,22 @@ export function sortByTime<T>(items: T[], getTime: (item: T) => string): T[] {
     return ta < tb ? -1 : 1;
   });
 }
+
+
+export function parseTime(
+  time: string,
+): { hour12: number; minute: number; pm: boolean } | null {
+  const total = toMinutes(time);
+  if (total === Infinity) return null;
+  const hours = Math.floor(total / 60);
+  return {
+    hour12: hours % 12 === 0 ? 12 : hours % 12,
+    minute: total % 60,
+    pm: hours >= 12,
+  };
+}
+
+export function buildTime(hour12: number, minute: number, pm: boolean): string {
+  const hours = (hour12 % 12) + (pm ? 12 : 0);
+  return `${String(hours).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}

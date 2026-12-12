@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { DateInput } from "./DateInput";
+import { TimeInput } from "./TimeInput";
 
 type Props = {
   label: string;
@@ -18,6 +20,7 @@ export function Field({
   multiline = false,
 }: Props) {
   const id = useId();
+
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -29,10 +32,14 @@ export function Field({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
         />
+      ) : type === "time" ? (
+        <TimeInput id={id} value={value} onChange={onChange} />
+      ) : type === "date" ? (
+        <DateInput id={id} value={value} onChange={onChange} />
       ) : (
         <input
           id={id}
-          type={type}
+          type="text"
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
