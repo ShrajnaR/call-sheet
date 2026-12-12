@@ -1,0 +1,36 @@
+import { describe, it, expect } from "vitest";
+import { sheetIssues } from "./validate";
+import { emptySheet } from "./types";
+
+describe("sheetIssues", () => {
+  it("lists everything missing on an empty sheet", () => {
+    expect(sheetIssues(emptySheet())).toEqual([
+      "Add a production title",
+      "Choose the shoot date",
+      "Add the location",
+      "Set the general call time",
+    ]);
+  });
+
+  it("returns nothing for a complete sheet", () => {
+    const sheet = {
+      ...emptySheet(),
+      title: "Night Train",
+      date: "2026-12-20",
+      location: "Riverside Studio",
+      generalCall: "07:00",
+    };
+    expect(sheetIssues(sheet)).toEqual([]);
+  });
+
+  it("treats whitespace-only text as missing", () => {
+    const sheet = {
+      ...emptySheet(),
+      title: "   ",
+      date: "2026-12-20",
+      location: " ",
+      generalCall: "07:00",
+    };
+    expect(sheetIssues(sheet)).toEqual(["Add a production title", "Add the location"]);
+  });
+});
