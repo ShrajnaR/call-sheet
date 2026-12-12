@@ -9,3 +9,12 @@ export function sheetIssues(sheet: CallSheet): string[] {
   if (!isValidTime(sheet.generalCall)) issues.push("Set the general call time");
   return issues;
 }
+
+export function isBlank(sheet: CallSheet): boolean {
+  const { scenes, cast, ...fields } = sheet;
+  return (
+    scenes.length === 0 &&
+    cast.length === 0 &&
+    Object.values(fields).every((value) => value.trim() === "")
+  );
+}
