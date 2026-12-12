@@ -66,10 +66,6 @@ src/
   components/      forms, sheet view, pickers, dialogs
 ```
 
-## How I used AI
-
-Built with Claude (claude.ai chat), step by step: scope and architecture first, then the code, then the tests. I created each file, ran the tests and build after every step, and checked the app on a real phone before committing. Product decisions (no backend, wheel pickers, Kerala sample data, one-page print) were made with Claude and reviewed by me. The paste helper uses plain rules, not an LLM.
-
 ## Known limits
 
 - Times sort within a single day, so a night shoot that crosses midnight would list 2:00 AM before 10:00 PM.
