@@ -1,6 +1,23 @@
+import { useState } from "react";
 import type { CallSheet, CastMember } from "../types";
 import { newId } from "../id";
+import { parseCast } from "../parser";
+import type { ParsedCast } from "../parser";
 import { Field } from "./Field";
+import { ImportDialog } from "./ImportDialog";
+
+const PLACEHOLDER = [
+  "Anjana Menon as Devika - 6:00 AM",
+  "Thomas Kurian (Appachan) - 9:00 AM - Silver wig fitting",
+].join("\n");
+
+const describeCast = (member: ParsedCast) => ({
+  time: member.callTime,
+  title: member.name,
+  detail: [member.character && `as ${member.character}`, member.note]
+    .filter(Boolean)
+    .join(" · "),
+});
 
 type Props = {
   sheet: CallSheet;
@@ -8,6 +25,7 @@ type Props = {
 };
 
 export function CastEditor({ sheet, onChange }: Props) {
+  const [importing, setImporting] = useState(false);
   const setCast = (cast: CastMember[]) => onChange({ ...sheet, cast });
 
   const add = () =>
@@ -15,6 +33,11 @@ export function CastEditor({ sheet, onChange }: Props) {
       ...sheet.cast,
       { id: newId(), name: "", character: "", callTime: "", note: "" },
     ]);
+
+  const addParsed = (items: ParsedCast[]) => {
+    setCast([...sheet.cast, ...items.map((item) => ({ ...item, id: newId() }))]);
+    setImporting(false);
+  };
 
   const patch = (id: string, change: Partial<CastMember>) =>
     setCast(sheet.cast.map((c) => (c.id === id ? { ...c, ...change } : c)));
@@ -25,12 +48,21 @@ export function CastEditor({ sheet, onChange }: Props) {
     <section className="card">
       <div className="section-head">
         <h2>Cast ({sheet.cast.length})</h2>
-        <button type="button" className="btn" onClick={add}>
-          + Add cast
-        </button>
+        <div className="head-actions">
+          <button
+            type="button"
+            className="btn-secondary small"
+            onClick={() => setImporting(true)}
+          >
+            Paste list
+          </button>
+          <button type="button" className="btn" onClick={add}>
+            + Add cast
+          </button>
+        </div>
       </div>
       {sheet.cast.length === 0 && (
-        <p className="empty">No cast yet. Add the first one.</p>
+        <p className="empty">No cast yet. Add the first one or paste a list.</p>
       )}
       {sheet.cast.map((member, index) => (
         <div className="item" key={member.id}>
@@ -49,13 +81,13 @@ export function CastEditor({ sheet, onChange }: Props) {
             <Field
               label="Name"
               value={member.name}
-              placeholder="Asha Nair"
+              placeholder="Anjana Menon"
               onChange={(v) => patch(member.id, { name: v })}
             />
             <Field
               label="Character"
               value={member.character}
-              placeholder="Meera"
+              placeholder="Devika"
               onChange={(v) => patch(member.id, { character: v })}
             />
             <Field
@@ -73,6 +105,17 @@ export function CastEditor({ sheet, onChange }: Props) {
           </div>
         </div>
       ))}
+      {importing && (
+        <ImportDialog
+          title="Paste cast list"
+          noun="cast member"
+          placeholder={PLACEHOLDER}
+          parse={parseCast}
+          describe={describeCast}
+          onImport={addParsed}
+          onCancel={() => setImporting(false)}
+        />
+      )}
     </section>
   );
 }

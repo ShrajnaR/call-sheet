@@ -1,6 +1,21 @@
+import { useState } from "react";
 import type { CallSheet, Scene } from "../types";
 import { newId } from "../id";
+import { parseScenes } from "../parser";
+import type { ParsedScene } from "../parser";
 import { Field } from "./Field";
+import { ImportDialog } from "./ImportDialog";
+
+const PLACEHOLDER = [
+  "Scene 9 | 7:30 AM | EXT. BEACH ROAD - DAWN | Devika cycles to the harbour",
+  "Scene 15 | 11:00 AM | EXT. FISHING NETS - DAY | Appachan teaches Sunny",
+].join("\n");
+
+const describeScene = (scene: ParsedScene) => ({
+  time: scene.time,
+  title: `Scene ${scene.number || "-"}${scene.heading ? ` · ${scene.heading}` : ""}`,
+  detail: scene.description,
+});
 
 type Props = {
   sheet: CallSheet;
@@ -8,6 +23,7 @@ type Props = {
 };
 
 export function ScenesEditor({ sheet, onChange }: Props) {
+  const [importing, setImporting] = useState(false);
   const setScenes = (scenes: Scene[]) => onChange({ ...sheet, scenes });
 
   const add = () =>
@@ -22,6 +38,11 @@ export function ScenesEditor({ sheet, onChange }: Props) {
       },
     ]);
 
+  const addParsed = (items: ParsedScene[]) => {
+    setScenes([...sheet.scenes, ...items.map((item) => ({ ...item, id: newId() }))]);
+    setImporting(false);
+  };
+
   const patch = (id: string, change: Partial<Scene>) =>
     setScenes(sheet.scenes.map((s) => (s.id === id ? { ...s, ...change } : s)));
 
@@ -31,12 +52,21 @@ export function ScenesEditor({ sheet, onChange }: Props) {
     <section className="card">
       <div className="section-head">
         <h2>Scenes ({sheet.scenes.length})</h2>
-        <button type="button" className="btn" onClick={add}>
-          + Add scene
-        </button>
+        <div className="head-actions">
+          <button
+            type="button"
+            className="btn-secondary small"
+            onClick={() => setImporting(true)}
+          >
+            Paste list
+          </button>
+          <button type="button" className="btn" onClick={add}>
+            + Add scene
+          </button>
+        </div>
       </div>
       {sheet.scenes.length === 0 && (
-        <p className="empty">No scenes yet. Add the first one.</p>
+        <p className="empty">No scenes yet. Add the first one or paste a list.</p>
       )}
       {sheet.scenes.map((scene, index) => (
         <div className="item" key={scene.id}>
@@ -84,6 +114,17 @@ export function ScenesEditor({ sheet, onChange }: Props) {
           </div>
         </div>
       ))}
+      {importing && (
+        <ImportDialog
+          title="Paste scene list"
+          noun="scene"
+          placeholder={PLACEHOLDER}
+          parse={parseScenes}
+          describe={describeScene}
+          onImport={addParsed}
+          onCancel={() => setImporting(false)}
+        />
+      )}
     </section>
   );
 }

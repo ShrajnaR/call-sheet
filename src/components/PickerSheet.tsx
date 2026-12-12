@@ -7,9 +7,21 @@ type Props = {
   onCancel: () => void;
   onDone: () => void;
   onClear?: () => void;
+  doneLabel?: string;
+  doneDisabled?: boolean;
+  wide?: boolean;
 };
 
-export function PickerSheet({ title, children, onCancel, onDone, onClear }: Props) {
+export function PickerSheet({
+  title,
+  children,
+  onCancel,
+  onDone,
+  onClear,
+  doneLabel = "Done",
+  doneDisabled = false,
+  wide = false,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -20,7 +32,7 @@ export function PickerSheet({ title, children, onCancel, onDone, onClear }: Prop
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={wide ? "sheet wide" : "sheet"}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -43,8 +55,8 @@ export function PickerSheet({ title, children, onCancel, onDone, onClear }: Prop
           <button type="button" className="btn-link" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn" onClick={onDone}>
-            Done
+          <button type="button" className="btn" disabled={doneDisabled} onClick={onDone}>
+            {doneLabel}
           </button>
         </div>
       </div>
