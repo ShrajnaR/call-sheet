@@ -706,3 +706,109 @@ a.btn {
   background: #fff8e6;
   border-radius: 8px;
 }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.actions > button {
+  flex: 1;
+}
+
+.hint {
+  margin: -4px 0 16px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.notice {
+  margin: -4px 0 16px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #14633f;
+  background: #e3f5ec;
+  border-radius: 10px;
+}
+
+.shared-bar {
+  margin-bottom: 16px;
+  padding: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.shared-bar p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.shared-bar .actions {
+  margin: 0;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    color: #000;
+    background: #fff;
+  }
+
+  .no-print,
+  .maps-btn {
+    display: none !important;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    border-color: #bbb;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .doc-hero {
+    color: #000;
+    background: #fff;
+    border: 2px solid #000;
+    border-bottom-width: 6px;
+    box-shadow: none;
+  }
+
+  .doc-kicker,
+  .doc-call-time {
+    color: #000;
+  }
+
+  .doc-date,
+  .doc-call-label {
+    color: #333;
+  }
+
+  .doc-call {
+    border-top-color: #999;
+  }
+
+  .row {
+    break-inside: avoid;
+  }
+
+  .badge,
+  .row-note {
+    color: #000;
+    background: #fff;
+    border: 1px solid #999;
+  }
+}
