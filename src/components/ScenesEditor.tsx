@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CallSheet, Scene } from "../types";
 import { newId } from "../id";
+import { nextSceneNumber } from "../sceneNumber";
 import { parseScenes } from "../parser";
 import type { ParsedScene } from "../parser";
 import { Field } from "./Field";
@@ -31,7 +32,7 @@ export function ScenesEditor({ sheet, onChange }: Props) {
       ...sheet.scenes,
       {
         id: newId(),
-        number: String(sheet.scenes.length + 1),
+        number: nextSceneNumber(sheet.scenes.map((s) => s.number)),
         heading: "",
         description: "",
         time: "",
